@@ -5,32 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>anestiiii</title>
 <style>
-#q button, #q a { cursor:pointer; transition:transform .2s, background .2s, color .2s, box-shadow .2s; }
-
-@media (hover:hover) {
-  #q button:hover, #q a:hover {
-    background:#ffe9a8;
-    color:#111;
-    transform:translateY(-3px);
-    box-shadow:0 0 16px #ffb52e;
-  }
-}
-
-#q button:active, #q a:active { transform:scale(.95); background:#ffe9a8; color:#111; }
-html,body{margin:0;height:100%;overflow:hidden;background:#111}
+html,body{touch-action:none;-webkit-tap-highlight-color:transparent;margin:0;height:100%;overflow:hidden;background:#111}
 canvas{display:block;width:100%;height:100%;}
-#q{position:fixed;left:0;right:0;bottom:6%;padding:0 20px;text-align:center;color:#ffe9a8;font:17px Georgia,serif;opacity:0;visibility:hidden;transition:1s}
-#q.on{opacity:1;visibility:visible}
-#q button,#q a{display:inline-block;margin:6px 4px;padding:10px 18px;border:1px solid #c9a35a;border-radius:30px;background:#111;color:#ffe9a8;font:15px Georgia,serif;text-decoration:none}
-
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="q">
-<p>Ketemu lagi, mau?</p>
-<button>Gasss</button><button>Belum dulu</button>
-</div>
 <script>
 // ini awalan nya
 const buka = document.createElement('div');
@@ -44,20 +24,26 @@ buka.onclick = ()=>{
 
   const ac = new (window.AudioContext || window.webkitAudioContext)();
   ac.resume();
-  const N = {C:523, D:587, E:659, F:698, G:784};
-  const lagu = 'E E E- E E E- E G C D E--- F F F F F E E E E D D E D- G- E E E- E E E- E G C D E--- F F F F F E E E G G F D C---'.split(' ');
+  // Auld Lang Syne: nada + lama ketukan
+  const N = {c:262, d:294, F:349, G:392, A:440, C:523, D:587};
+  const lagu = 'c2 F3 F1 F2 A2 G3 F1 G2 A2 F3 F1 A2 C2 D6 D2 C3 A1 A2 F2 G3 F1 G2 A2 F3 d1 d2 c2 F6'.split(' ');
   (function main(){
     let t = ac.currentTime + .1;
     for(const n of lagu){
-      const o = ac.createOscillator(), g = ac.createGain();
-      o.frequency.value = N[n[0]];
-      g.gain.setValueAtTime(.15, t);
-      g.gain.exponentialRampToValueAtTime(.001, t + .7);
-      o.connect(g).connect(ac.destination);
-      o.start(t); o.stop(t + .7);
-      t += .28 * n.length;
+      const lama = n.slice(1) * .3;
+      // nada utama dan dentang halus satu oktaf di atasnya
+      for(const [kali, keras] of [[1,.14],[2,.04]]){
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.frequency.value = N[n[0]] * kali;
+        g.gain.setValueAtTime(.001, t);
+        g.gain.exponentialRampToValueAtTime(keras, t + .02);
+        g.gain.exponentialRampToValueAtTime(.001, t + lama + .5);
+        o.connect(g).connect(ac.destination);
+        o.start(t); o.stop(t + lama + .5);
+      }
+      t += lama;
     }
-    setTimeout(main, (t - ac.currentTime + 1) * 1000);
+    setTimeout(main, (t - ac.currentTime + 1.2) * 1000);
   })();
 };
 
@@ -72,16 +58,16 @@ const P=Array.from({length:35},()=>({x:Math.random()*400-200,y:Math.random()*500
 const B=F.map((f,i)=>({t:6.5+i*.25,c:['#ffd54a','#ff8a3d','#ff5d6c','#fff3b0','#7ee0a1'][i%5],
   q:Array.from({length:60},()=>({a:Math.random()*6.283,v:50+Math.random()*120}))}));
 // ambil titik-titik dari bentuk tulisan
-const D=(()=>{const o=document.createElement('canvas');o.width=420;o.height=100;
+const D=(()=>{const o=document.createElement('canvas');o.width=420;o.height=140;
   const g=o.getContext('2d');g.font='bold 44px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#ffe9a8';g.fillText('Selamat Natal 😊',210,50);
-  const d=g.getImageData(0,0,420,100).data,r=[];
-  for(let y=0;y<100;y+=2)for(let X=0;X<420;X+=2){const i=(y*420+X)*4;
-    if(d[i+3]>128)r.push({x:X-210,y:y-160,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,
+  g.fillStyle='#ffe9a8';g.fillText('Selamat',210,40);g.fillText('Tahun Baru',210,95);
+  const d=g.getImageData(0,0,420,140).data,r=[];
+  for(let y=0;y<140;y+=2)for(let X=0;X<420;X+=2){const i=(y*420+X)*4;
+    if(d[i+3]>128)r.push({x:X-210,y:y-190,ox:0,oy:0,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,
       sx:Math.random()*500-250,sy:Math.random()*600-380,w:Math.random()*.6});}
   return r})();
 const clamp=v=>Math.max(0,Math.min(1,v));
-const ease=v=>1-Math.pow(1-clamp(v),3);
+const ease=v=>{v=clamp(v);return v*v*v*(v*(v*6-15)+10)};
 const mix=(a,b,t)=>'rgb('+a.map((v,i)=>v+(b[i]-v)*t|0)+')';
 
 function petal(len,w,color){
@@ -114,8 +100,14 @@ function ribbon(k){
   x.fillStyle='#c9843a';x.beginPath();x.ellipse(0,2,11,13,0,0,7);x.fill();
   x.restore();
 }
+let jari=null,S2=[],akhir=0;
+const titik=e=>({x:(e.clientX-W/2)/S,y:(e.clientY-H*.62)/S});
+function percik(p,n){const col=['#ffd54a','#ff8a3d','#ff5d6c','#fff3b0','#7ee0a1'][Math.random()*5|0];
+  for(let i=0;i<n;i++)S2.push({x:p.x,y:p.y,a:Math.random()*6.283,v:40+Math.random()*110,c:col,t:performance.now()})}
+c.addEventListener('pointerdown',e=>{jari=titik(e);percik(jari,45)});
+c.addEventListener('pointermove',e=>{if(!jari)return;jari=titik(e);if(performance.now()-akhir>90){akhir=performance.now();percik(jari,8)}});
+['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>jari=null));
 function draw(now){
-  if(now-start>13000)document.getElementById('q').classList.add('on');
   const t=Math.max(0,(now-start)/1000);
   const grow=ease(t/2.5),open=ease((t-2)/2.5),gold=clamp((t-4.8)/1.5);
   x.fillStyle='#111';x.fillRect(0,0,W,H);
@@ -130,8 +122,8 @@ function draw(now){
     x.quadraticCurveTo(0,30,fx*grow,30+(fy-30)*grow);x.stroke();
   });
   F.forEach(([fx,fy,r],i)=>{
-    if(t>=B[i].t)return;
-    x.globalAlpha=1;
+    if(t>=B[i].t+.3)return;
+    x.globalAlpha=1-clamp((t-B[i].t)/.3);
     x.save();x.translate(fx*grow,30+(fy-30)*grow+Math.sin(t*1.4+i)*2);
     if(grow>.3)flower(r,ease(open*1.4-i*.03),gold,i+Math.sin(t+i)*.04);
     x.restore();
@@ -163,19 +155,26 @@ function draw(now){
     const k=ease((t-9-p.w)/2);
     x.globalAlpha=clamp((t-9-p.w)*2);x.fillStyle=p.c;
     const j=Math.sin(t*3+p.w*20)*.4; // kelap-kelip halus
-    x.fillRect(p.sx+(p.x-p.sx)*k+j,p.sy+(p.y-p.sy)*k+j,2,2);
+    let px=p.sx+(p.x-p.sx)*k,py=p.sy+(p.y-p.sy)*k;
+    // butiran menghindari jari lalu kembali
+    let tx=0,ty=0;
+    if(jari){const dx=px-jari.x,dy=py-jari.y,d=Math.hypot(dx,dy)||1;if(d<55){tx=dx/d*(55-d);ty=dy/d*(55-d)}}
+    p.ox+=(tx-p.ox)*.12;p.oy+=(ty-p.oy)*.12;
+    x.fillRect(px+p.ox+j,py+p.oy+j,2,2);
   });
+  x.globalCompositeOperation='lighter';
+  S2=S2.filter(p=>now-p.t<1400);
+  S2.forEach(p=>{
+    const a=(now-p.t)/1000,m=(1-Math.exp(-3*a))*p.v*.6;
+    x.globalAlpha=clamp(1-a/1.4);x.fillStyle=p.c;
+    x.beginPath();x.arc(p.x+Math.cos(p.a)*m,p.y+Math.sin(p.a)*m+35*a*a,2.2,0,7);x.fill();
+  });
+  x.globalCompositeOperation='source-over';
   x.globalAlpha=1;
   x.restore();
   requestAnimationFrame(draw);
 }
 requestAnimationFrame(draw);
-const R=['Okeeee.. Selamat Natal 🥰','Siap.. Selamat Natal 😊'];
-document.querySelectorAll('#q button').forEach((b,i)=>b.onclick=()=>{
-  const teks=encodeURIComponent(b.textContent.match(/^[A-Za-z ]+/)[0].trim());
-  document.getElementById('q').innerHTML='<p>'+R[i]+'</p><a href="https://wa.me/6281340763258?text='+teks+'">Kirim</a><button onclick="location.reload()">Lihat lagi</button>';
-});
-
 </script>
 </body>
 </html>
