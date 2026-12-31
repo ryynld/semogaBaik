@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>anestiiii</title>
+<title>anestiii</title>
 <style>
 html,body{touch-action:none;-webkit-tap-highlight-color:transparent;margin:0;height:100%;overflow:hidden;background:#111}
 canvas{display:block;width:100%;height:100%;}
@@ -60,7 +60,7 @@ const B=F.map((f,i)=>({t:6.5+i*.25,c:['#ffd54a','#ff8a3d','#ff5d6c','#fff3b0','#
 // ambil titik-titik dari bentuk tulisan
 const D=(()=>{const o=document.createElement('canvas');o.width=420;o.height=140;
   const g=o.getContext('2d');g.font='bold 44px Georgia,serif';g.textAlign='center';g.textBaseline='middle';
-  g.fillStyle='#ffe9a8';g.fillText('Selamat',210,40);g.fillText('Tahun Baru',210,95);
+  g.fillStyle='#ffe9a8';g.fillText('Selamat',210,40);g.fillText('Pagi 😊',210,95);
   const d=g.getImageData(0,0,420,140).data,r=[];
   for(let y=0;y<140;y+=2)for(let X=0;X<420;X+=2){const i=(y*420+X)*4;
     if(d[i+3]>128)r.push({x:X-210,y:y-190,ox:0,oy:0,c:`rgb(${d[i]},${d[i+1]},${d[i+2]})`,
