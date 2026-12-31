@@ -89,7 +89,7 @@ const D=(()=>{const r=[];
 const surat=document.createElement('div');
 surat.style.cssText='position:fixed;left:24px;right:24px;max-width:340px;margin:auto;bottom:calc(38% + 70px);padding:26px 22px;border-radius:12px;color:#4a3222;font:italic 19px/1.8 Lora,Georgia,serif;text-align:center;opacity:0;transform:translateY(120px) scale(.3);transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .5s,opacity .6s .5s;pointer-events:none';
 surat.className='kertas';
-const pesan='Pastinya bukan aku yang pertama mengucapkan selamat tahun baru, tapi setidaknya ucapan "Selamat Pagi" aku di tahun ini, itu untukmu 😊';
+const pesan='Pastinya bukan aku yang pertama mengucapkan selamat tahun baru, tapi ucapan "Selamat Pagi" pertamaku di tahun ini, itu untukmu 😊';
 let urut=0
 pesan.split(' ').forEach(kata=>{
   if(kata==='"selamat')surat.append(document.createElement('br')); // baris baru
